@@ -1,7 +1,7 @@
 
 module top_module (
     input clk,
-    input rst_n,
+    input reset_btn,
 
     input [3:0] cols,
     output [3:0] rows,
@@ -10,7 +10,9 @@ module top_module (
     output lcd_e,
     output [3:0] lcd_data
 );
+    wire rst_n;
 
+    assign rst_n = ~reset_btn;
     // Senales del teclado
     wire [7:0] key;
     wire key_valid;

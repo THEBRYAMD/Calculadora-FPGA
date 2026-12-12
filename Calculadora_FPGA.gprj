@@ -5,8 +5,8 @@
     <Version>5</Version>
     <Device name="GW5A-25A" pn="GW5A-LV25MG121NC1/I0">gw5a25a-002</Device>
     <FileList>
-        <File path="simulation/tb_calculator.v" type="file.verilog" enable="1"/>
-        <File path="simulation/tb_display.v" type="file.verilog" enable="1"/>
+        <File path="simulation/tb_calculator.v" type="file.verilog" enable="0"/>
+        <File path="simulation/tb_display.v" type="file.verilog" enable="0"/>
         <File path="src/alu.v" type="file.verilog" enable="1"/>
         <File path="src/binary_to_bcd.v" type="file.verilog" enable="1"/>
         <File path="src/calculator.v" type="file.verilog" enable="1"/>
@@ -15,5 +15,6 @@
         <File path="src/lcd_driver.v" type="file.verilog" enable="1"/>
         <File path="src/top_module.v" type="file.verilog" enable="1"/>
         <File path="src/Calculadora_FPGA.cst" type="file.cst" enable="1"/>
+        <File path="src/calculator.sdc" type="file.sdc" enable="1"/>
     </FileList>
 </Project>
