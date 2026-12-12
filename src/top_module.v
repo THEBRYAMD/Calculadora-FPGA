@@ -11,25 +11,41 @@ module top_module (
     output [3:0] lcd_data
 );
 
+    // Senales del teclado
     wire [7:0] key;
     wire key_valid;
     wire [1:0] row_sel;
 
+    // Senales de la calculadora
+    wire signed [20:0] display_value;
+    wire [1:0] operation;
+    wire result_valid;
+
+    wire [9:0] first_operand;
+    wire [9:0] second_operand;
+    wire [1:0] phase;
+    wire [1:0] entered_digits;
+
+    // Senales de la pantalla
     wire lcd_ready;
     wire lcd_valid;
     wire lcd_mode;
     wire [7:0] lcd_byte;
 
-    reg [7:0] saved_key;
-    reg [1:0] state;
+    // Control de filas del teclado
+    assign rows[0] =
+        (row_sel == 2'd0) ? 1'b0 : 1'bz;
 
-    // Activar una sola fila a la vez
-    assign rows[0] = (row_sel == 2'd0) ? 1'b0 : 1'bz;
-    assign rows[1] = (row_sel == 2'd1) ? 1'b0 : 1'bz;
-    assign rows[2] = (row_sel == 2'd2) ? 1'b0 : 1'bz;
-    assign rows[3] = (row_sel == 2'd3) ? 1'b0 : 1'bz;
+    assign rows[1] =
+        (row_sel == 2'd1) ? 1'b0 : 1'bz;
 
-    // Instancia del teclado
+    assign rows[2] =
+        (row_sel == 2'd2) ? 1'b0 : 1'bz;
+
+    assign rows[3] =
+        (row_sel == 2'd3) ? 1'b0 : 1'bz;
+
+    // Modulo del teclado
     keypad teclado (
         .clk(clk),
         .rst_n(rst_n),
@@ -39,7 +55,38 @@ module top_module (
         .key_valid(key_valid)
     );
 
-    // Instancia de la pantalla
+    // Modulo de calculo
+    calculator calculadora (
+        .clk(clk),
+        .rst_n(rst_n),
+        .key(key),
+        .key_valid(key_valid),
+        .display_value(display_value),
+        .operation(operation),
+        .result_valid(result_valid),
+        .first_operand(first_operand),
+        .second_operand(second_operand),
+        .phase(phase),
+        .entered_digits(entered_digits)
+    );
+
+    // Control de visualizacion
+    calculator_display visualizacion (
+        .clk(clk),
+        .rst_n(rst_n),
+        .first_operand(first_operand),
+        .second_operand(second_operand),
+        .display_value(display_value),
+        .operation(operation),
+        .phase(phase),
+        .entered_digits(entered_digits),
+        .lcd_ready(lcd_ready),
+        .lcd_valid(lcd_valid),
+        .lcd_mode(lcd_mode),
+        .lcd_byte(lcd_byte)
+    );
+
+    // Controlador LCD
     lcd_driver pantalla (
         .clk(clk),
         .rst_n(rst_n),
@@ -51,48 +98,5 @@ module top_module (
         .lcd_e(lcd_e),
         .lcd_data(lcd_data)
     );
-
-    assign lcd_valid = (state != 2'd0);
-
-    assign lcd_mode = (state == 2'd2);
-
-    assign lcd_byte = (state == 2'd1)
-                    ? 8'h80
-                    : saved_key;
-
-    // Control de visualizacion
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            saved_key <= 8'h20;
-            state <= 2'd0;
-
-        end else begin
-            case (state)
-
-                // Esperar una pulsacion
-                2'd0: begin
-                    if (key_valid) begin
-                        saved_key <= key;
-                        state <= 2'd1;
-                    end
-                end
-
-                // Posicionar cursor al inicio
-                2'd1: begin
-                    if (lcd_ready)
-                        state <= 2'd2;
-                end
-
-                // Mostrar caracter
-                2'd2: begin
-                    if (lcd_ready)
-                        state <= 2'd0;
-                end
-
-                default: state <= 2'd0;
-
-            endcase
-        end
-    end
 
 endmodule

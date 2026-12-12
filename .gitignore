@@ -3,3 +3,5 @@ impl/
 *.tmp
 *.bak
 *.gprj.user
+*.out
+*.vcd

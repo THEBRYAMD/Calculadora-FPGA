@@ -1,4 +1,3 @@
-
 module calculator (
     input clk,
     input rst_n,
@@ -8,7 +7,12 @@ module calculator (
 
     output reg signed [20:0] display_value,
     output reg [1:0] operation,
-    output result_valid
+    output result_valid,
+
+    output [9:0] first_operand,
+    output [9:0] second_operand,
+    output [1:0] phase,
+    output [1:0] entered_digits
 );
 
     localparam S_INPUT_A = 2'd0;
@@ -34,6 +38,10 @@ module calculator (
     assign digit = {6'b0, key[3:0]};
 
     assign result_valid = (state == S_RESULT);
+    assign first_operand = operand_a;
+    assign second_operand = operand_b;
+    assign phase = state;
+    assign entered_digits = digit_count;
 
     // Unidad aritmetica
     alu arithmetic_unit (
